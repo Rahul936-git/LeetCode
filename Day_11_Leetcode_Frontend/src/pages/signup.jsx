@@ -11,7 +11,7 @@ function Signup(){
           }
 
           return (
-                    <form onSubmit={handleSubmit(submittedData)}>
+                    <form onSubmit={handleSubmit(submittedData)}  className="min-h-screen flex flex-col justify-center items-center gap-y-2 gap-x-1">
                     {/* <form onSubmit={handleSubmit((data) => console.log(data))}> */}
 
                               <input {...register('firstName')} 
