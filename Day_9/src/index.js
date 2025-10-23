@@ -1,14 +1,19 @@
 const express = require('express')
 const app = express();
 require('dotenv').config({ path: '../.env' });        // dotenv is only necessay here only not anywhere else
-    
+
 const main =  require('./config/db')
 const cookieParser =  require('cookie-parser');
 const authRouter = require("./routes/userAuth");
 const redisClient = require('./config/redis');
 const problemRouter = require("./routes/problemCreator");
 const submitRouter = require("./routes/submit");
+const cors = require('cors');
 
+app.use(cors({
+    origin: 'http://localhost:5173',   // '*'   --> anybody
+    credentials: true
+}))
 
 app.use(express.json());
 app.use(cookieParser());
@@ -23,7 +28,7 @@ const InitalizeConnection = async ()=>{
 
         await Promise.all([main(),redisClient.connect()]);
         console.log("DB Connected");
-        
+
         app.listen(process.env.PORT, ()=>{
             console.log("Server listening at port number: "+ process.env.PORT);
         })

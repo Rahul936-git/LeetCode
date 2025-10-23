@@ -24,11 +24,15 @@ function Signup(){
 
                               <h1 className="text-3xl font-bold rounded-2xl  p-2 text-gray-900 bg-blue-400">SignUp</h1>
 
-                              <input {...register('emailId')}                               
+                              <input {...register('firstName')}
+                              type="text" placeholder="Enter Firstname" className=" p-1 rounded text-black bg-amber-300" />
+                              {errors.firstName && <pre className="text-red-500">{errors.firstName.message}</pre>}
+
+                              <input {...register('emailId')}
                               type="text" placeholder="Enter emailId" className=" p-1 rounded text-black bg-amber-300"/>
                               {errors.emailId && <pre className="text-red-500">{errors.emailId.message}</pre>}
 
-                              <input {...register('password')} 
+                              <input {...register('password')}
                               type="password" placeholder="Enter password" className=" p-1 rounded text-black bg-yellow-400"/>
                               {errors.password && <pre className="text-red-500">{errors.password.message}</pre>}
 
@@ -36,7 +40,7 @@ function Signup(){
 
                     </div>
 
-                    </form>         
+                    </form>
 
           )
 }
@@ -50,7 +54,7 @@ function Signup(){
 //           const [password,setpassword] = useState('');
 
 //           const handleSubmit = (e)=>{
-                    
+
 //                     e.preventDefault();
 
 //                     console.log(name,email,password);

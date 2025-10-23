@@ -12,17 +12,17 @@ const createProblem = async (req,res)=>{
 
 
     try{
-       
+
       for(const {language,completeCode} of referenceSolution){
-         
+
 
         // source_code:
         // language_id:
-        // stdin: 
+        // stdin:
         // expectedOutput:
 
         const languageId = getLanguageById(language);
-          
+
         // I am creating Batch submission
         const submissions = visibleTestCases.map((testcase)=>({
             source_code:completeCode,
@@ -38,7 +38,7 @@ const createProblem = async (req,res)=>{
         const resultToken = submitResult.map((value)=> value.token);
 
         // ["db54881d-bcf5-4c7b-a2e3-d33fe7e25de7","ecc52a9b-ea80-4a00-ad50-4ab6cc3bb2a1","1b35ec3b-5776-48ef-b646-d5522bdeb2cc"]
-        
+
        const testResult = await submitToken(resultToken);
 
       //  console.log(testResult);
@@ -86,16 +86,16 @@ const updateProblem = async (req,res)=>{
       if(!dsaProblem){
         return res.status(404).send("ID is not present in server");
       }
-       
+
       for(const {language,completeCode} of referenceSolution){
-         
+
         // source_code:
         // language_id:
-        // stdin: 
+        // stdin:
         // expectedOutput:
 
         const languageId = getLanguageById(language);
-          
+
         // I am creating Batch submission
         const submissions = visibleTestCases.map((testcase)=>({
             source_code:completeCode,
@@ -111,7 +111,7 @@ const updateProblem = async (req,res)=>{
         const resultToken = submitResult.map((value)=> value.token);
 
         // ["db54881d-bcf5-4c7b-a2e3-d33fe7e25de7","ecc52a9b-ea80-4a00-ad50-4ab6cc3bb2a1","1b35ec3b-5776-48ef-b646-d5522bdeb2cc"]
-        
+
        const testResult = await submitToken(resultToken);
 
       //  console.log(testResult);
@@ -131,7 +131,7 @@ const updateProblem = async (req,res)=>{
     catch(err){
       res.status(404).send("Error: "+err);
     }
-   
+
 }
 
 const deleteProblem = async (req,res)=>{
@@ -150,7 +150,7 @@ const deleteProblem = async (req,res)=>{
     res.status(200).send("Deleted Successfully");
   }
   catch(err){
-    res.status(500).send("Error: "+err); 
+    res.status(500).send("Error: "+err);
   }
 }
 
@@ -165,23 +165,23 @@ const getProblemById = async (req,res)=>{
     // const getProblem = await Problem.findById(id);
     const getProblem = await Problem.findById(id).select('_id title description difficulty tags visibleTestCases startCode referenceSolution');  // -referenceSolution
 
-    if(!getProblem) 
+    if(!getProblem)
       return res.status(404).send("Problem is Missing");
 
     res.status(200).send(getProblem);
   }
   catch(err){
-    res.status(500).send("Error: "+err); 
+    res.status(500).send("Error: "+err);
   }
 }
 
 const getAllProblems = async (req,res)=>{
 //  no parameter because we need to return all problem
   try{
-   
+
     const getAllProblem = await Problem.find({}).select('_id title difficulty tags');
 
-    if(getAllProblem.length == 0) 
+    if(getAllProblem.length == 0)
       return res.status(404).send("Problem is Missing");
 
     res.status(200).send(getAllProblem);
@@ -218,7 +218,7 @@ const allSubmitProblem = async (req,res)=>{
     const userId = req.result._id;
     const problemId = req.params.pid;
 
-    const ans = await submission.find({userId,problemID});
+    const ans = await submission.find({userID: userId, problemID: problemId});
 
     if(ans.length == 0)
       res.status(200).send("No Submission is present");

@@ -6,16 +6,17 @@ const bcrypt = require("bcrypt");
 const jwt = require('jsonwebtoken');
 
 const register = async (req,res)=>{
-    
+
     try{
         // validate the data;
-      validate(req.body); 
-      const {firstName, emailId, password}  = req.body;
+      validate(req.body);
+      const {firstName, emailId, password }  = req.body;
 
       req.body.password = await bcrypt.hash(password, 10);
+
       req.body.role = 'user'
     //
-    
+
      const user =  await User.create(req.body);
      const token =  jwt.sign({_id:user._id , emailId:emailId, role:'user'},process.env.JWT_KEY,{expiresIn: 60*60});
 
@@ -28,7 +29,7 @@ const register = async (req,res)=>{
      res.cookie('token',token,{maxAge: 60*60*1000});
      res.status(201).json({
             user:reply,
-            message:"LogIn Successfully"
+            message:"Registered  Successfully"
     });
     }
     catch(err){
@@ -40,16 +41,16 @@ const register = async (req,res)=>{
 const login = async (req,res)=>{
 
     try{
-        const {emailId, password} = req.body;
+        const {emailId, password } = req.body;
 
         if(!emailId)
             throw new Error("Invalid Credentials");
-        if(!password)
+        if(!password )
             throw new Error("Invalid Credentials");
 
         const user = await User.findOne({emailId});
 
-        const match = await bcrypt.compare(password,user.password);  // Without the await, the password comparison will always return a Promise (which is truthy) instead of the actual boolean result, making your login authentication insecure.Without the await, the password comparison will always return a Promise (which is truthy) instead of the actual boolean result, making your login authentication insecure.
+        const match = await bcrypt.compare(password ,user.password );  // Without the await, the password  comparison will always return a Promise (which is truthy) instead of the actual boolean result, making your login authentication insecure.Without the await, the password  comparison will always return a Promise (which is truthy) instead of the actual boolean result, making your login authentication insecure.
 
         if(!match)
             throw new Error("Invalid Credentials");
@@ -61,11 +62,12 @@ const login = async (req,res)=>{
         }
 
         const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
+
         res.cookie('token',token,{maxAge: 60*60*1000});
 
         res.status(201).json({
             user:reply,
-            message:"LogIn Successfully"
+            message:"Logged In Successfully"
         })
     }
     catch(err){
@@ -101,13 +103,13 @@ const adminRegister = async(req,res)=>{
     try{
         // validate the data;
     //   if(req.result.role!='admin')
-    //     throw new Error("Invalid Credentials");  
-      validate(req.body); 
-      const {firstName, emailId, password}  = req.body;
+    //     throw new Error("Invalid Credentials");
+      validate(req.body);
+      const {firstName, emailId, password }  = req.body;
 
       req.body.password = await bcrypt.hash(password, 10);
     //
-    
+
      const user =  await User.create(req.body);
      const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
      res.cookie('token',token,{maxAge: 60*60*1000});
@@ -139,13 +141,13 @@ const deleteProfile = async(req,res)=>{
 }
 
 const submitCodeRateLimiter = async (req, res, next) => {
-  const userId = req.result._id; 
-  const redisKey = `submit_cooldown:${userId}`;
+  const userID  = req.result._id;
+  const redisKey = `submit_cooldown:${userID }`;
 
   try {
     // Check if user has a recent submission
     const exists = await redisClient.exists(redisKey);
-    
+
     if (exists){
       return res.status(429).json({
         error: 'Please wait 5 seconds before submitting again'

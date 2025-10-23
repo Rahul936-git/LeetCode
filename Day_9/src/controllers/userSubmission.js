@@ -63,12 +63,12 @@ const submitCode = async (req,res)=>{
             }
             else{
                 status = 'error';
-                errorMessage = test.stderr;      
+                errorMessage = test.stderr;
             }
         }
 
         // store the result into database in submission
-        
+
         submittedResult.testCasesPassed = testCasesPassed;
         submittedResult.runtime = runtime;
         submittedResult.memory = memory;
@@ -82,7 +82,7 @@ const submitCode = async (req,res)=>{
         if(!req.result.problemSolved.includes(problemID)){
             req.result.problemSolved.push(problemID);
             await req.result.save();    // for example :   // const user = User.findById(id);
-            }                                              // user.firstName = "Rohit";
+        }                                              // user.firstName = "Rohit";
                                                            // await user.save();
         res.status(201).send(submittedResult);
     }
@@ -124,7 +124,7 @@ const runCode = async (req,res)=>{
 
         const resultToken = submitResult.map((value)=> value.token);
 
-        const testResult = await submitToken(resultToken);  // now filter out the you want 
+        const testResult = await submitToken(resultToken);  // now filter out the you want
 
         // again, no need update the submit result
 
