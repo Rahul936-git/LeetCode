@@ -19,7 +19,7 @@ const submissionSchema = new Schema({
   language: {
     type: String,
     required: true,
-    enum: ['javascript', 'c++', 'java'] 
+    enum: ['javascript', 'c++', 'java']
   },
   status: {
     type: String,
@@ -46,11 +46,11 @@ const submissionSchema = new Schema({
     type: Number,
     default: 0
   }
-}, { 
+}, {
   timestamps: true
 });
 
 submissionSchema.index({userID:1 , problemID:1}); // compound indexing  // 1 : ascending , -1 : decending
 
-const submission = mongoose.model('submission',submissionSchema);
-module.exports = submission;
+const Submission= mongoose.model('submission',submissionSchema);
+module.exports = Submission;

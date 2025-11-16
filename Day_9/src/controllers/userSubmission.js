@@ -1,144 +1,193 @@
 const Problem = require("../models/problem");
-const submission = require("../models/submission");
+const Submission = require("../models/submission");
+const User = require("../models/user");
 const {getLanguageById,submitBatch,submitToken} = require("../utils/problemUtility");
 
 const submitCode = async (req,res)=>{
 
+    //
     try{
-        const userID = req.result._id;    // user all information stored in the req.result
-                                          //  req.result == user Information
-        const problemID = req.params.id;
 
-        const {code,language} = req.body;
+       const userId = req.result._id;
+       const problemId = req.params.id;
 
-        if(!userID  || !problemID || !code || !language)
-            return res.status(400).send("Some field Missing");
+       let {code,language} = req.body;
 
-        // fetch the data from database because the code send by user require hidden test cases
+      if(!userId||!code||!problemId||!language)
+        return res.status(400).send("Some field missing");
 
-        const problem = await Problem.findById(problemID);  // this give hiddentestCases for check user code check
 
-        // now store the submission in database before submitting it to judge0 to avoid submission lost
+      if(language==='cpp')
+        language='c++'
 
-        const submittedResult = await submission.create({
-            userID,
-            problemID,
-            code,
-            language,
-            status:'pending',
-            testCasesTotal:problem.hiddenTestCases.length
-        })
+      console.log(language);
 
-        // now submit it to judge0
+    //    Fetch the problem from database
+       const problem =  await Problem.findById(problemId);
+    //    testcases(Hidden)
 
-        const languageId = getLanguageById(language);
+    //   Kya apne submission store kar du pehle....
+    const submittedResult = await Submission.create({
+          userID: userId,
+          problemID: problemId,
+          code,
+          language,
+          status:'pending',
+          testCasesTotal:problem.hiddenTestCases.length
+     })
 
-        const submissions = problem.hiddenTestCases.map((testcase)=>({
-            source_code:code,
-            language_id: languageId,
-            stdin: testcase.input,
-            expected_output: testcase.output
-        }));
+    //    Judge0 code ko submit karna hai
 
-        const submitResult = await submitBatch(submissions);
+    const languageId = getLanguageById(language);
 
-        const resultToken = submitResult.map((value)=> value.token);
+    const submissions = problem.hiddenTestCases.map((testcase)=>({
+        source_code:code,
+        language_id: languageId,
+        stdin: testcase.input,
+        expected_output: testcase.output
+    }));
 
-        const testResult = await submitToken(resultToken);  // it is array so use for of loop
 
-        // now update the submit result
+    const submitResult = await submitBatch(submissions);
 
-        let testCasesPassed = 0;
-        let runtime = 0;
-        let memory = 0;
-        let status = 'accepted'
-        let errorMessage = null;
+    const resultToken = submitResult.map((value)=> value.token);
 
-        for(const test of testResult){
+    const testResult = await submitToken(resultToken);
 
-            if(test.status_id === 3){
-                testCasesPassed++;
-                runtime = runtime+parseFloat(test.time);  // convert from string to number
-                memory = Math.max(memory,test.memory);
-            }
-            else{
-                status = 'error';
-                errorMessage = test.stderr;
-            }
+
+    // submittedResult ko update karo
+    let testCasesPassed = 0;
+    let runtime = 0;
+    let memory = 0;
+    let status = 'accepted';
+    let errorMessage = null;
+
+
+    for(const test of testResult){
+        if(test.status_id==3){
+           testCasesPassed++;
+           runtime = runtime+parseFloat(test.time)
+           memory = Math.max(memory,test.memory);
+        }else{
+          if(test.status_id==4){
+            status = 'error'
+            errorMessage = test.stderr
+          }
+          else{
+            status = 'wrong'
+            errorMessage = test.stderr
+          }
         }
+    }
 
-        // store the result into database in submission
 
-        submittedResult.testCasesPassed = testCasesPassed;
-        submittedResult.runtime = runtime;
-        submittedResult.memory = memory;
-        submittedResult.status = status;
-        submittedResult.errorMessage = errorMessage;
+    // Store the result in Database in Submission
+    submittedResult.status   = status;
+    submittedResult.testCasesPassed = testCasesPassed;
+    submittedResult.errorMessage = errorMessage;
+    submittedResult.runtime = runtime;
+    submittedResult.memory = memory;
 
-        await submittedResult.save();
+    await submittedResult.save();
 
-        // insert problemID into userSchema in problemSolved if it is not present in in
+    // ProblemId ko insert karenge userSchema ke problemSolved mein if it is not persent there.
 
-        if(!req.result.problemSolved.includes(problemID)){
-            req.result.problemSolved.push(problemID);
-            await req.result.save();    // for example :   // const user = User.findById(id);
-        }                                              // user.firstName = "Rohit";
-                                                           // await user.save();
-        res.status(201).send(submittedResult);
+    // req.result == user Information
+
+    if(!req.result.problemSolved.includes(problemId)){
+      req.result.problemSolved.push(problemId);
+      await req.result.save();
+    }
+
+    const accepted = (status == 'accepted')
+    res.status(201).json({
+      accepted,
+      totalTestCases: submittedResult.testCasesTotal,
+      passedTestCases: testCasesPassed,
+      runtime,
+      memory
+    });
+
     }
     catch(err){
-        res.status(500).send("Internal server error : "+err);
+      res.status(500).send("Internal Server Error "+ err);
     }
 }
 
 
-const runCode = async (req,res)=>{
+const runCode = async(req,res)=>{
 
-    try{
-        const userID = req.result._id;    // user all information stored in the req.result
-                                          //  req.result == user Information
-        const problemID = req.params.id;
+     //
+     try{
+      const userId = req.result._id;
+      const problemId = req.params.id;
 
-        const {code,language} = req.body;
+      let {code,language} = req.body;
 
-        if(!userID  || !problemID || !code || !language)
-            return res.status(400).send("Some field Missing");
+     if(!userId||!code||!problemId||!language)
+       return res.status(400).send("Some field missing");
 
-        // fetch the data from database because the code send by user require hidden test cases
+   //    Fetch the problem from database
+      const problem =  await Problem.findById(problemId);
+   //    testcases(Hidden)
+      if(language==='cpp')
+        language='c++'
 
-        const problem = await Problem.findById(problemID);  // this give hiddentestCases for check user code check
+   //    Judge0 code ko submit karna hai
 
-        // no need to store the submission in database for runCode before submitting it to judge0 to avoid submission lost
+   const languageId = getLanguageById(language);
 
-        const languageId = getLanguageById(language);
+   const submissions = problem.visibleTestCases.map((testcase)=>({
+       source_code:code,
+       language_id: languageId,
+       stdin: testcase.input,
+       expected_output: testcase.output
+   }));
 
-        const submissions = problem.visibleTestCases.map((testcase)=>({  // now submit it to judge0 change hiddenTestCases to visibleTestCases
 
-            source_code:code,
-            language_id: languageId,
-            stdin: testcase.input,
-            expected_output: testcase.output
-        }));
+   const submitResult = await submitBatch(submissions);
 
-        const submitResult = await submitBatch(submissions);
+   const resultToken = submitResult.map((value)=> value.token);
 
-        const resultToken = submitResult.map((value)=> value.token);
+   const testResult = await submitToken(resultToken);
 
-        const testResult = await submitToken(resultToken);  // now filter out the you want
+    let testCasesPassed = 0;
+    let runtime = 0;
+    let memory = 0;
+    let status = true;
+    let errorMessage = null;
 
-        // again, no need update the submit result
-
-        // no need to store the result into database in submission
-
-        // again no need to insert problemID into userSchema in problemSolved if it is not present in in
-
-        res.status(201).send(testResult);
+    for(const test of testResult){
+        if(test.status_id==3){
+           testCasesPassed++;
+           runtime = runtime+parseFloat(test.time)
+           memory = Math.max(memory,test.memory);
+        }else{
+          if(test.status_id==4){
+            status = false
+            errorMessage = test.stderr
+          }
+          else{
+            status = false
+            errorMessage = test.stderr
+          }
+        }
     }
-    catch(err){
-        res.status(500).send("Internal server error : "+err);
-    }
+
+
+
+   res.status(201).json({
+    success:status,
+    testCases: testResult,
+    runtime,
+    memory
+   });
+
+   }
+   catch(err){
+     res.status(500).send("Internal Server Error "+ err);
+   }
 }
-
 
 
 module.exports = {submitCode,runCode};
