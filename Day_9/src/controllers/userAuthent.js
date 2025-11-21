@@ -23,7 +23,8 @@ const register = async (req,res)=>{
      const reply = {
             firstName :user.firstName,
             emailId: user.emailId,
-            _id: user._id
+            _id: user._id,
+            role: user.role
         }
 
      res.cookie('token',token,{maxAge: 60*60*1000});
@@ -168,4 +169,29 @@ const submitCodeRateLimiter = async (req, res, next) => {
   }
 };
 
-module.exports = {register, login,logout,adminRegister,deleteProfile,submitCodeRateLimiter};
+const checkAuth = async (req, res) => {
+  try {
+    const token = req.cookies.token;
+    if (!token) {
+      return res.json({ user: null });
+    }
+
+    // verify token
+    const decoded = jwt.verify(token, process.env.JWT_KEY);
+
+    // fetch user with role
+    const user = await User.findById(decoded._id)
+      .select("firstName emailId role");
+
+    if (!user) {
+      return res.json({ user: null });
+    }
+
+    return res.json({ user });
+  } catch (err) {
+    return res.json({ user: null });
+  }
+};
+
+
+module.exports = {register, login,logout,adminRegister,deleteProfile,submitCodeRateLimiter,checkAuth};
