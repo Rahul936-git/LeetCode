@@ -1,17 +1,20 @@
 const express = require('express')
 const app = express();
-require('dotenv').config({ path: '../.env' });        // dotenv is only necessay here only not anywhere else
-
+// require('dotenv').config();
+require('dotenv').config({ path: '../.env' });
 const main =  require('./config/db')
 const cookieParser =  require('cookie-parser');
 const authRouter = require("./routes/userAuth");
 const redisClient = require('./config/redis');
 const problemRouter = require("./routes/problemCreator");
-const submitRouter = require("./routes/submit");
-const cors = require('cors');
+const submitRouter = require("./routes/submit")
+const aiRouter = require("./routes/aiChatting")
+const cors = require('cors')
+
+// console.log("Hello")
 
 app.use(cors({
-    origin: 'http://localhost:5173',   // '*'   --> anybody
+    origin: 'http://localhost:5173',
     credentials: true
 }))
 
@@ -21,6 +24,7 @@ app.use(cookieParser());
 app.use('/user',authRouter);
 app.use('/problem',problemRouter);
 app.use('/submission',submitRouter);
+app.use('/ai',aiRouter);
 
 
 const InitalizeConnection = async ()=>{
@@ -38,6 +42,7 @@ const InitalizeConnection = async ()=>{
         console.log("Error: "+err);
     }
 }
+
 
 InitalizeConnection();
 

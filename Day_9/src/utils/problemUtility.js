@@ -1,5 +1,6 @@
 const axios = require('axios');
 
+
 const getLanguageById = (lang)=>{
 
     const language = {
@@ -23,7 +24,7 @@ const options = {
     base64_encoded: 'false'
   },
   headers: {
-    'x-rapidapi-key': process.env.JUDGE_0_KEY,
+    'x-rapidapi-key': process.env.JUDGE0_KEY,
     'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
     'Content-Type': 'application/json'
   },
@@ -46,8 +47,11 @@ async function fetchData() {
 }
 
 
-const waiting = (timer) => new Promise(resolve => setTimeout(resolve, timer));
-
+const waiting = async(timer)=>{
+  setTimeout(()=>{
+    return 1;
+  },timer);
+}
 
 // ["db54881d-bcf5-4c7b-a2e3-d33fe7e25de7","ecc52a9b-ea80-4a00-ad50-4ab6cc3bb2a1","1b35ec3b-5776-48ef-b646-d5522bdeb2cc"]
 
@@ -62,7 +66,7 @@ const options = {
     fields: '*'
   },
   headers: {
-    'x-rapidapi-key': process.env.JUDGE_0_KEY,
+    'x-rapidapi-key': process.env.JUDGE0_KEY,
     'x-rapidapi-host': 'judge0-ce.p.rapidapi.com'
   }
 };
@@ -86,7 +90,7 @@ async function fetchData() {
   if(IsResultObtained)
     return result.submissions;
 
-
+  
   await waiting(1000);
 }
 
@@ -104,6 +108,6 @@ module.exports = {getLanguageById,submitBatch,submitToken};
 
 
 
-//
+// 
 
 

@@ -2,24 +2,24 @@ const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
 const submissionSchema = new Schema({
-  userID: {
+  userId: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
+    ref: 'user',
+    required: true,
   },
-  problemID: {
+  problemId: {
     type: Schema.Types.ObjectId,
-    ref: 'Problem',
-    required: true
+    ref: 'problem',
+    required: true,
   },
   code: {
     type: String,
-    required: true
+    required: true,
   },
   language: {
     type: String,
     required: true,
-    enum: ['javascript', 'c++', 'java']
+    enum: ['javascript', 'c++', 'java'],
   },
   status: {
     type: String,
@@ -42,15 +42,18 @@ const submissionSchema = new Schema({
     type: Number,
     default: 0
   },
-  testCasesTotal: {  // Recommended addition
+  testCasesTotal: {  
     type: Number,
     default: 0
   }
-}, {
+}, { 
   timestamps: true
 });
 
-submissionSchema.index({userID:1 , problemID:1}); // compound indexing  // 1 : ascending , -1 : decending
 
-const Submission= mongoose.model('submission',submissionSchema);
+submissionSchema.index({userId:1 , problemId:1});
+
+
+const Submission = mongoose.model('submission',submissionSchema);
+
 module.exports = Submission;

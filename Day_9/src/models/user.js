@@ -35,7 +35,8 @@ const userSchema = new Schema({
         type:[{
             type:Schema.Types.ObjectId,
             ref:'problem'
-        }]
+        }],
+        unique:true
     },
     password:{
         type:String,
@@ -45,12 +46,11 @@ const userSchema = new Schema({
     timestamps:true
 });
 
-userSchema.post('findOneAndDelete',async function(userInfo){  // this async function execute only after the operation on 'findOneAndDelete'
-    
-    if(userInfo){
-        await mongoose.model('submission').deleteMany({userId: userInfo._id});
+userSchema.post('findOneAndDelete', async function (userInfo) {
+    if (userInfo) {
+      await mongoose.model('submission').deleteMany({ userId: userInfo._id });
     }
-})
+});
 
 
 const User = mongoose.model("user",userSchema);

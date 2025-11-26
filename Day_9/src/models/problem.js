@@ -17,7 +17,7 @@ const problemSchema = new Schema({
     },
     tags:{
         type:String,
-        enum:['array','linkedList','graph','dp','string','math','tree','matrix'],
+        enum:['array','linkedList','graph','dp'],
         required:true
     },
     visibleTestCases:[
